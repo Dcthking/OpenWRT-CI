@@ -38,3 +38,11 @@ FIX "theme-aurora" "$AURORA_PATH" find "$AURORA_PATH" -type f -name '*.template'
 #修改natmapt菜单位置
 NATMAPT_FILE="$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app-natmap.json"
 FIX "natmapt" "$NATMAPT_FILE" sed -i "s/network/services/g" "$NATMAPT_FILE"
+
+# 强制小米 BE6500 (64B-OOB) 使用 4-bit ECC
+BE6500_DTS=$(find ./target/linux/qualcommbe -name "*be6500*.dts" | head -n 1)
+if [ -n "$BE6500_DTS" ] && [ -f "$BE6500_DTS" ]; then
+	sed -i '/nand-ecc-strength/d' "$BE6500_DTS"
+	sed -i '/nand-ecc-step-size/i \t\tnand-ecc-strength = <4>;' "$BE6500_DTS"
+	echo "BE6500 DTS patched: $BE6500_DTS"
+fi
